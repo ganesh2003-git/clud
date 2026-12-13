@@ -1,0 +1,271 @@
+COLLEGE RAID PRACTICAL - COMMANDS FOR RAID 1, RAID 5 AND RAID 10
+Linux Ubuntu / VMware example using mdadm
+
+READ FIRST - IMPORTANT
+- These commands assume Ubuntu Linux and mdadm.
+- Confirm your college PC actually uses Ubuntu/Linux before running them.
+- Disk names below are EXAMPLES only. Run `lsblk` and identify the extra empty disks.
+- Example: /dev/sda is the OS disk; /dev/sdb, /dev/sdc, /dev/sdd, /dev/sde are extra disks.
+- NEVER use the OS disk or a disk containing important data.
+- RAID creation, formatting and metadata cleanup can erase data on selected disks.
+- Create ONE RAID array at a time. Unmount and stop it before reusing disks.
+- If the college lab uses Windows Server, these Linux commands will not apply.
+
+============================================================
+A. COMMON SETUP - RUN ONCE
+============================================================
+
+1. Show available disks:
+   lsblk
+
+2. Show detailed disk information:
+   sudo fdisk -l
+
+3. Update package list:
+   sudo apt update
+
+4. Install RAID management utility:
+   sudo apt install mdadm -y
+
+5. Check mdadm:
+   mdadm --version
+
+6. Check RAID status:
+   cat /proc/mdstat
+
+
+============================================================
+B. RAID 1 - MIRRORING - 2 DISKS
+============================================================
+
+Example disks: /dev/sdb and /dev/sdc
+RAID device: /dev/md0
+Mount folder: /mnt/raid1
+
+1. Confirm disk names:
+   lsblk
+
+2. Create RAID 1:
+   sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb /dev/sdc
+
+3. Check RAID synchronization:
+   cat /proc/mdstat
+
+4. View RAID details:
+   sudo mdadm --detail /dev/md0
+
+5. Format the RAID device (ERASES existing filesystem data on /dev/md0):
+   sudo mkfs.ext4 /dev/md0
+
+6. Create mount folder:
+   sudo mkdir -p /mnt/raid1
+
+7. Mount RAID:
+   sudo mount /dev/md0 /mnt/raid1
+
+8. Check storage:
+   df -h
+
+9. Create a test file:
+   sudo touch /mnt/raid1/test.txt
+
+10. List test file:
+    ls -l /mnt/raid1
+
+11. Unmount when finished:
+    sudo umount /mnt/raid1
+
+12. Stop RAID before reusing disks:
+    sudo mdadm --stop /dev/md0
+
+13. Optional: clear old RAID metadata ONLY after array is stopped and disks are confirmed safe to erase:
+    sudo mdadm --zero-superblock /dev/sdb /dev/sdc
+
+
+============================================================
+C. RAID 5 - STRIPING WITH PARITY - 3 DISKS
+============================================================
+
+Example disks: /dev/sdb, /dev/sdc and /dev/sdd
+RAID device: /dev/md0
+Mount folder: /mnt/raid5
+
+1. Confirm disk names:
+   lsblk
+
+2. If reusing disks, first unmount and stop the previous RAID array.
+   Example previous RAID 1:
+   sudo umount /mnt/raid1
+   sudo mdadm --stop /dev/md0
+
+3. Optional: clear old RAID metadata ONLY after stopping the old array:
+   sudo mdadm --zero-superblock /dev/sdb /dev/sdc /dev/sdd
+
+4. Create RAID 5:
+   sudo mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/sdb /dev/sdc /dev/sdd
+
+5. Check synchronization:
+   cat /proc/mdstat
+
+6. View RAID details:
+   sudo mdadm --detail /dev/md0
+
+7. Format the RAID device (ERASES existing filesystem data on /dev/md0):
+   sudo mkfs.ext4 /dev/md0
+
+8. Create mount folder:
+   sudo mkdir -p /mnt/raid5
+
+9. Mount RAID:
+   sudo mount /dev/md0 /mnt/raid5
+
+10. Check storage:
+    df -h
+
+11. Create a test file:
+    sudo touch /mnt/raid5/test.txt
+
+12. List test file:
+    ls -l /mnt/raid5
+
+13. Unmount when finished:
+    sudo umount /mnt/raid5
+
+14. Stop RAID before reusing disks:
+    sudo mdadm --stop /dev/md0
+
+15. Optional: clear old RAID metadata ONLY after array is stopped and disks are confirmed safe to erase:
+    sudo mdadm --zero-superblock /dev/sdb /dev/sdc /dev/sdd
+
+
+============================================================
+D. RAID 10 - MIRRORING + STRIPING - 4 DISKS
+============================================================
+
+Example disks: /dev/sdb, /dev/sdc, /dev/sdd and /dev/sde
+RAID device: /dev/md0
+Mount folder: /mnt/raid10
+
+1. Confirm disk names:
+   lsblk
+
+2. If reusing disks, first unmount and stop the previous RAID array.
+   Example previous RAID 5:
+   sudo umount /mnt/raid5
+   sudo mdadm --stop /dev/md0
+
+3. Optional: clear old RAID metadata ONLY after stopping the old array:
+   sudo mdadm --zero-superblock /dev/sdb /dev/sdc /dev/sdd /dev/sde
+
+4. Create RAID 10:
+   sudo mdadm --create /dev/md0 --level=10 --raid-devices=4 /dev/sdb /dev/sdc /dev/sdd /dev/sde
+
+5. Check synchronization:
+   cat /proc/mdstat
+
+6. View RAID details:
+   sudo mdadm --detail /dev/md0
+
+7. Format the RAID device (ERASES existing filesystem data on /dev/md0):
+   sudo mkfs.ext4 /dev/md0
+
+8. Create mount folder:
+   sudo mkdir -p /mnt/raid10
+
+9. Mount RAID:
+   sudo mount /dev/md0 /mnt/raid10
+
+10. Check storage:
+    df -h
+
+11. Create a test file:
+    sudo touch /mnt/raid10/test.txt
+
+12. List test file:
+    ls -l /mnt/raid10
+
+13. Unmount when finished:
+    sudo umount /mnt/raid10
+
+14. Stop RAID before reusing disks:
+    sudo mdadm --stop /dev/md0
+
+15. Optional: clear old RAID metadata ONLY after array is stopped and disks are confirmed safe to erase:
+    sudo mdadm --zero-superblock /dev/sdb /dev/sdc /dev/sdd /dev/sde
+
+
+============================================================
+E. QUICK COMMAND REVISION
+============================================================
+
+Show disks:
+   lsblk
+
+Show disk details:
+   sudo fdisk -l
+
+Install mdadm:
+   sudo apt install mdadm -y
+
+Check RAID status:
+   cat /proc/mdstat
+
+Show RAID details:
+   sudo mdadm --detail /dev/md0
+
+Format RAID device:
+   sudo mkfs.ext4 /dev/md0
+
+Create mount directory:
+   sudo mkdir -p /mnt/raid1
+
+Mount:
+   sudo mount /dev/md0 /mnt/raid1
+
+Check mounted space:
+   df -h
+
+Create test file:
+   sudo touch /mnt/raid1/test.txt
+
+List files:
+   ls -l /mnt/raid1
+
+Unmount:
+   sudo umount /mnt/raid1
+
+Stop array:
+   sudo mdadm --stop /dev/md0
+
+Clear RAID metadata (only after stopping array; verify disk first):
+   sudo mdadm --zero-superblock /dev/sdb
+
+
+============================================================
+F. RAID LEVEL QUICK NOTES
+============================================================
+
+RAID 1:
+- Minimum 2 disks
+- Mirroring
+- Approximate usable space with two equal disks: one disk's capacity
+- Can tolerate one disk failure in a two-disk mirror
+
+RAID 5:
+- Minimum 3 disks
+- Striping with distributed parity
+- Approximate usable space: (number of disks - 1) x smallest disk capacity
+- Can tolerate one disk failure
+
+RAID 10:
+- Minimum 4 disks
+- Mirroring plus striping
+- Approximate usable space: half of total raw capacity
+- Can tolerate multiple failures only if no mirror pair loses all its disks
+
+Example with 5 GB disks:
+- RAID 1: 2 disks = about 5 GB usable
+- RAID 5: 3 disks = about 10 GB usable
+- RAID 10: 4 disks = about 10 GB usable
+
+END OF FILE
